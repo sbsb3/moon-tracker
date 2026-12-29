@@ -2,6 +2,8 @@
 
 An open-source modular synthesizer and pattern tracker inspired by SunVox, written in C++20. It is an independent project and is not endorsed by SunVox's author.
 
+![The tracker's interface: pattern editor, controllers, modules and timeline](tracker.png)
+
 It's at an early stage. `tracker_app` is the tracker itself: a pattern editor, a timeline, a view of the connected modules, their controllers with a simple sample editor, and WAV export, also of single modules. Everything can be done with the keyboard; the settings list the shortcuts and can change them, and `Ctrl+F1` opens the help.
 
 To start, press the keys `Z` to `M` and `Q` to `P` to write notes, `F10` to play and `F12` to stop. `Space` turns writing off and on. `Alt+1` to `Alt+4` go to the pattern, the controllers, the modules and the timeline. `Alt+M` or a click on the button at the upper left opens the main menu, and a right click the menu of a panel. The shortcuts follow those of SunVox; the settings offer a second set.
