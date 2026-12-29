@@ -1,0 +1,56 @@
+add_library(tracker_editor STATIC
+    adsr.cpp
+    adsr.h
+    analyser.cpp
+    analyser.h
+    autosave.cpp
+    autosave.h
+    brush.cpp
+    brush.h
+    control_targets.cpp
+    control_targets.h
+    curves.cpp
+    curves.h
+    document.cpp
+    document.h
+    export.cpp
+    export.h
+    frame_view.cpp
+    frame_view.h
+    instrument.cpp
+    instrument.h
+    make_metamodule.cpp
+    make_metamodule.h
+    merge.cpp
+    merge.h
+    metamodule.cpp
+    metamodule.h
+    midi_import.cpp
+    midi_import.h
+    midi_export.cpp
+    midi_export.h
+    midi_drums.h
+    midi_settings.cpp
+    midi_settings.h
+    module_tools.cpp
+    module_tools.h
+    module_types.cpp
+    module_types.h
+    notes.cpp
+    notes.h
+    recording.cpp
+    recording.h
+    song_import.cpp
+    song_import.h
+    song_stack.cpp
+    song_stack.h
+    time_grid.cpp
+    time_grid.h
+    vorbis_file.cpp
+    vorbis_file.h
+    xm_import.cpp
+    xm_import.h)
+target_include_directories(tracker_editor PUBLIC ${PROJECT_SOURCE_DIR}/src)
+target_link_libraries(tracker_editor
+    PUBLIC tracker_core tracker_engine tracker_formats tracker_modules Threads::Threads
+    PRIVATE tracker_options)

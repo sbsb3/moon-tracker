@@ -1,0 +1,16 @@
+# Local reference material, never part of this repository. See README.md.
+/sunvox/
+/WarmPlace.ru. SunVox User Manual - warmplace.ru.md
+/gui.mkv
+
+# Build output
+/build/
+CMakeUserPresets.json
+
+# Editors and tools
+.vs/
+.vscode/
+.idea/
+.cache/
+compile_commands.json
+.claude/settings.local.json

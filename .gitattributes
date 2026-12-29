@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.wav binary
+*.sunvox binary
+*.sunsynth binary
+*.tracker binary
+*.ogg binary
+*.mp3 binary

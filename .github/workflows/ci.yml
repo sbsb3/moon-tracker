@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.os }} ${{ matrix.preset }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, preset: release }
+          - { os: windows-latest, preset: sanitize-msvc }
+          - { os: macos-latest, preset: release }
+          - { os: macos-latest, preset: sanitize }
+          - { os: ubuntu-24.04, preset: release }
+          - { os: ubuntu-24.04, preset: sanitize }
+          - { os: ubuntu-24.04, preset: sanitize-thread }
+    steps:
+      - uses: actions/checkout@v5
+      # For the sample song.
+      - uses: actions/checkout@v5
+        with:
+          repository: bohwaz/sunvox
+          ref: 7376fbe9f9bca92be1e17aefaac2e68b558d8357
+          path: sunvox
+      # For MIDI input and for windows.
+      - if: runner.os == 'Linux'
+        run: >-
+          sudo apt-get update && sudo apt-get install -y libasound2-dev libx11-dev libxext-dev
+          libxrandr-dev libxcursor-dev libxfixes-dev libxi-dev
+          libxkbcommon-dev libwayland-dev libegl-dev libdbus-1-dev
+      - run: cmake --preset ${{ matrix.preset }}
+      - run: cmake --build --preset ${{ matrix.preset }} --parallel
+      - run: ctest --preset ${{ matrix.preset }}
+
+  fuzz:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo apt-get update && sudo apt-get install -y ninja-build
+      - run: cmake --preset fuzz
+      - run: cmake --build --preset fuzz
+      - run: mkdir corpus projects sounds themes midi xm && build/fuzz/fuzz/make_seeds corpus projects sounds themes midi xm
+      - run: >-
+          build/fuzz/fuzz/fuzz_sunvox -max_total_time=120 -max_len=16384
+          -dict=fuzz/sunvox.dict corpus
+      - run: >-
+          build/fuzz/fuzz/fuzz_engine -max_total_time=120 -max_len=16384
+          -dict=fuzz/sunvox.dict corpus
+      - run: >-
+          build/fuzz/fuzz/fuzz_project -max_total_time=120 -max_len=65536
+          -dict=fuzz/project.dict projects
+      - run: build/fuzz/fuzz/fuzz_wav -max_total_time=120 -max_len=16384 sounds
+      - run: build/fuzz/fuzz/fuzz_theme -max_total_time=30 -max_len=8192 themes
+      - run: build/fuzz/fuzz/fuzz_midi -max_total_time=60 -max_len=4096 midi
+      - run: build/fuzz/fuzz/fuzz_xm -max_total_time=60 -max_len=8192 xm
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-failures
+          path: |
+            crash-*
+            oom-*
+            timeout-*
+          if-no-files-found: ignore
+
+  reference:
+    name: reference renderer (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, args: -A Win32 }
+          - { os: ubuntu-24.04, args: "" }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: bohwaz/sunvox
+          ref: 7376fbe9f9bca92be1e17aefaac2e68b558d8357
+          path: sunvox
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y g++-multilib
+      - run: cmake -S tools/reference -B build/reference ${{ matrix.args }}
+      - run: cmake --build build/reference --config Release --parallel
+      - run: ctest --test-dir build/reference -C Release -V
+      # Finds the renderer in build/reference and compares our engine with it.
+      - run: cmake --preset release
+      - run: cmake --build --preset release --parallel
+      - run: ctest --preset release -R reference -V
+
+  format:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: pipx install clang-format==20.1.8
+      - run: git ls-files '*.cpp' '*.h' | xargs clang-format --dry-run --Werror

@@ -1,0 +1,22 @@
+// Made by CMake from LICENSE and THIRD_PARTY_NOTICES.md.
+
+#include "app/notices.h"
+
+namespace tracker::app {
+
+namespace {
+
+constexpr unsigned char licence[] = {@LICENCE_BYTES@};
+constexpr unsigned char third_party[] = {@THIRD_PARTY_BYTES@};
+
+} // namespace
+
+std::string_view licence_text() noexcept {
+    return {reinterpret_cast<const char*>(licence), sizeof(licence)};
+}
+
+std::string_view third_party_text() noexcept {
+    return {reinterpret_cast<const char*>(third_party), sizeof(third_party)};
+}
+
+} // namespace tracker::app

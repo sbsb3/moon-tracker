@@ -1,0 +1,2 @@
+add_executable(tracker_render main.cpp)
+target_link_libraries(tracker_render PRIVATE tracker_options tracker_engine tracker_formats)

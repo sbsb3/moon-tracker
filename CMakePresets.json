@@ -1,0 +1,85 @@
+{
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+    "configurePresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": { "TRACKER_WARNINGS_AS_ERRORS": "ON" }
+        },
+        {
+            "name": "debug",
+            "inherits": "base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" }
+        },
+        {
+            "name": "release",
+            "inherits": "base",
+            "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+        },
+        {
+            "name": "sanitize",
+            "displayName": "ASan and UBSan (GCC or Clang)",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "TRACKER_SANITIZERS": "address,undefined"
+            }
+        },
+        {
+            "name": "sanitize-thread",
+            "displayName": "TSan (GCC or Clang)",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "TRACKER_SANITIZERS": "thread"
+            }
+        },
+        {
+            "name": "sanitize-msvc",
+            "displayName": "ASan (MSVC)",
+            "inherits": "base",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "TRACKER_SANITIZERS": "address"
+            }
+        },
+        {
+            "name": "fuzz",
+            "displayName": "Fuzz targets (Clang)",
+            "inherits": "base",
+            "generator": "Ninja",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+                "CMAKE_CXX_COMPILER": "clang++",
+                "TRACKER_BUILD_FUZZERS": "ON",
+                "TRACKER_BUILD_APP": "OFF",
+                "TRACKER_BUILD_TESTS": "OFF",
+                "TRACKER_BUILD_IO": "OFF",
+                "TRACKER_BUILD_TOOLS": "OFF"
+            }
+        }
+    ],
+    "buildPresets": [
+        { "name": "debug", "configurePreset": "debug", "configuration": "Debug" },
+        { "name": "release", "configurePreset": "release", "configuration": "Release" },
+        { "name": "sanitize", "configurePreset": "sanitize", "configuration": "RelWithDebInfo" },
+        { "name": "sanitize-thread", "configurePreset": "sanitize-thread", "configuration": "RelWithDebInfo" },
+        { "name": "sanitize-msvc", "configurePreset": "sanitize-msvc", "configuration": "RelWithDebInfo" },
+        { "name": "fuzz", "configurePreset": "fuzz" }
+    ],
+    "testPresets": [
+        {
+            "name": "base",
+            "hidden": true,
+            "output": { "outputOnFailure": true },
+            "execution": { "noTestsAction": "error", "jobs": 8 }
+        },
+        { "name": "debug", "inherits": "base", "configurePreset": "debug", "configuration": "Debug" },
+        { "name": "release", "inherits": "base", "configurePreset": "release", "configuration": "Release" },
+        { "name": "sanitize", "inherits": "base", "configurePreset": "sanitize", "configuration": "RelWithDebInfo" },
+        { "name": "sanitize-thread", "inherits": "base", "configurePreset": "sanitize-thread", "configuration": "RelWithDebInfo" },
+        { "name": "sanitize-msvc", "inherits": "base", "configurePreset": "sanitize-msvc", "configuration": "RelWithDebInfo" }
+    ]
+}
